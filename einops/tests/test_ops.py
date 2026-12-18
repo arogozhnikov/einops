@@ -484,6 +484,14 @@ def test_repeat_numpy():
         check_reversion(x, pattern, **axis_dimensions)
 
 
+def test_repeat_retry_with_integer_axis():
+    x = np.arange(3)
+    pattern = "h -> (h copies)"
+    with pytest.raises((TypeError, EinopsError)):
+        repeat(x, pattern, copies=2.0)
+    assert np.array_equal(repeat(x, pattern, copies=2), np.repeat(x, 2))
+
+
 def test_repeat_imperatives():
     x = np.arange(2 * 3 * 5).reshape([2, 3, 5])
     for backend in imp_op_backends:
