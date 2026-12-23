@@ -180,6 +180,15 @@ def test_failures():
                 parse_shape(backend.from_numpy(x), pattern)
 
 
+def test_float_axis_length_does_not_poison_cache():
+    # A float axis length used to be cached under the same key as the equal
+    # integer (hash(2.0) == hash(2)), so fixing the type did not help.
+    x = np.zeros(1)
+    with pytest.raises(einops.EinopsError):
+        einops.repeat(x, "h -> (h H)", H=2.0)
+    assert einops.repeat(x, "h -> (h H)", H=2).shape == (2,)
+
+
 _SYMBOLIC_BACKENDS = [
     *collect_test_backends(symbolic=True, layers=False),
     *collect_test_backends(symbolic=True, layers=True),

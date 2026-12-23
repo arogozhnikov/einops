@@ -178,6 +178,12 @@ def _reconstruct_from_shape_uncached(
     # last axis is allocated for collapsed ellipsis
     axes_lengths: list[int] = list(self.elementary_axes_lengths)
     for axis, dim in axes_dims:
+        if isinstance(dim, float):
+            # Reject floats here, before the result is cached: hash(2.0) == hash(2),
+            # so a cached float length would also be served for the integer 2 and
+            # keep failing after the caller fixes the type. Exceptions are not
+            # cached by lru_cache, so raising keeps the cache clean.
+            raise EinopsError(f"Axis length for '{axis}' should be an integer, got {dim!r}")
         axes_lengths[self.axis_name2elementary_axis[axis]] = dim
 
     for input_axis, (known_axes, unknown_axes) in enumerate(self.input_composition_known_unknown):
