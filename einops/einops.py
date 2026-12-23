@@ -183,7 +183,8 @@ def _reconstruct_from_shape_uncached(
             # so a cached float length would also be served for the integer 2 and
             # keep failing after the caller fixes the type. Exceptions are not
             # cached by lru_cache, so raising keeps the cache clean.
-            raise EinopsError(f"Axis length for '{axis}' should be an integer, got {dim!r}")
+            # No !r conversion: TorchScript's frontend rejects it in JoinedStr.
+            raise EinopsError(f"Axis length for '{axis}' should be an integer, got {dim}")
         axes_lengths[self.axis_name2elementary_axis[axis]] = dim
 
     for input_axis, (known_axes, unknown_axes) in enumerate(self.input_composition_known_unknown):
